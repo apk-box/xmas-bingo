@@ -288,7 +288,7 @@
 
 /* ===== НАСТРОЙКА: сколько у вас песен =====
    Файлы должны лежать в папке songs/ и называться 01.mp3, 02.mp3 ... 60.mp3 */
-const CONFIG = { folder:'songs/', count:60, ext:'mp3' };
+const CONFIG = { folder:'songs/', count:57, ext:'mp3' };
 
 const pad = n => String(n).padStart(CONFIG.count > 99 ? 3 : 2, '0');
 const urlFor = n => CONFIG.folder + pad(n) + '.' + CONFIG.ext;
