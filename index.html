@@ -27,10 +27,8 @@
   }
   ::selection{background:rgba(246,201,107,.35);}
 
-  /* ---- снег ---- */
   #snow{position:fixed; inset:0; z-index:5; pointer-events:none;}
 
-  /* ---- гирлянда ---- */
   .garland{display:flex; justify-content:center; gap:26px; padding:14px 10px 4px;
     border-top:3px solid #24402f; position:relative; z-index:4;}
   .bulb{width:11px; height:15px; background:var(--c);
@@ -43,7 +41,6 @@
   .b0{--c:#ffd166}.b1{--c:#ff6b6b}.b2{--c:#5ad48f}.b3{--c:#7cc7ff}.b4{--c:#ffb454}
   @keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}
 
-  /* ---- шапка ---- */
   .top{display:flex; justify-content:space-between; align-items:flex-end; gap:20px;
     max-width:1120px; margin:26px auto 20px; padding:0 22px; position:relative; z-index:2;}
   .kicker{letter-spacing:.3em; text-transform:uppercase; font-size:12px; color:var(--gold); font-weight:600;}
@@ -56,7 +53,6 @@
     font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.12em; line-height:1.5;}
   .badge-num{font-family:'Yeseva One', serif; font-size:34px; color:var(--gold2); letter-spacing:0;}
 
-  /* ---- сетка ---- */
   main{max-width:1120px; margin:0 auto; padding:0 22px 44px; position:relative; z-index:1;
     display:grid; grid-template-columns:1.55fr .95fr; gap:22px; align-items:start;}
   @media(max-width:940px){ main{grid-template-columns:1fr;} .badge{display:none;} }
@@ -71,7 +67,6 @@
     color:var(--gold); margin-bottom:16px;}
   .card-title::before{content:'✦ '; color:var(--red);}
 
-  /* ---- сцена ---- */
   .stage-top{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;}
   .pill{background:#0b1d15; border:1px solid var(--line); border-radius:999px;
     padding:7px 15px; font-size:13px; color:var(--muted);}
@@ -80,7 +75,6 @@
   .now{display:flex; align-items:center; justify-content:center; gap:40px;
     padding:34px 10px 22px; flex-wrap:wrap;}
 
-  /* ёлочный шар-кнопка */
   .ornament{position:relative; padding-top:36px;}
   .ornament::before{content:''; position:absolute; top:0; left:50%; transform:translateX(-50%);
     width:20px; height:20px; border:4px solid #d8a94e; border-radius:50%;}
@@ -121,7 +115,6 @@
   @keyframes eq{from{height:12%}to{height:100%}}
   .status{font-size:14px; color:var(--muted); max-width:260px;}
 
-  /* ---- управление ---- */
   .controls{display:flex; align-items:center; gap:12px; flex-wrap:wrap;
     justify-content:center; padding-top:14px; border-top:1px dashed var(--line);}
   .ctl, select, .danger{
@@ -135,7 +128,6 @@
   .vol input{accent-color:var(--gold); width:110px; cursor:pointer;}
   .clip{display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted);}
 
-  /* ---- прогресс ---- */
   .bar{height:16px; border-radius:999px; background:#0a1a13; overflow:hidden;
     box-shadow:inset 0 2px 6px rgba(0,0,0,.55);}
   .bar-fill{height:100%; width:0%;
@@ -146,13 +138,17 @@
   .bar-note{margin-top:12px; font-size:14px; color:var(--muted);}
   .bar-note b{color:var(--gold2); font-size:17px;}
 
-  /* ---- история ---- */
-  .chips{display:flex; flex-wrap:wrap; gap:8px; max-height:150px; overflow-y:auto; padding-right:4px;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; max-height:190px; overflow-y:auto; padding-right:4px;}
   .chips::-webkit-scrollbar{width:6px;}
   .chips::-webkit-scrollbar-thumb{background:rgba(246,201,107,.3); border-radius:3px;}
-  .chip{background:#0b1d15; border:1px solid var(--line); border-radius:10px;
-    padding:6px 11px; font-weight:800; color:var(--gold2); animation:pop .35s ease;}
+  .chip{display:inline-block; background:#0b1d15; border:1px solid var(--line); border-radius:10px;
+    padding:6px 11px; font-weight:800; color:var(--gold2); cursor:pointer; user-select:none;
+    animation:pop .35s ease; transition:border-color .2s, transform .2s, background .2s;}
+  .chip:hover{border-color:var(--gold); transform:translateY(-1px);}
   .chip.hot{border-color:var(--red); color:#ffd9d4; background:rgba(228,87,76,.14);}
+  .chip.open{border-color:var(--gold); background:rgba(246,201,107,.10); color:var(--gold2);}
+  .chip-title{display:block; margin-top:5px; font-size:12px; font-weight:600; line-height:1.35;
+    color:#ffeccb; max-width:190px; animation:pop .25s ease;}
   .chips .empty{color:var(--muted); font-size:14px;}
   @keyframes pop{from{transform:scale(.4); opacity:0;}}
 
@@ -161,7 +157,6 @@
   .danger.armed{background:var(--red); color:#fff; border-color:var(--red); animation:pulse 1s infinite;}
   .hint{margin-top:12px; font-size:13px; color:var(--muted); line-height:1.5;}
 
-  /* ---- правила ---- */
   .rules ol{list-style:none; counter-reset:step;}
   .rules li{counter-increment:step; position:relative; padding-left:36px; margin-bottom:12px;
     font-size:14px; line-height:1.55; color:var(--muted);}
@@ -202,15 +197,14 @@
     <span class="kicker">Рождественская вечеринка</span>
     <h1>Музыкальное <span class="accent">бинго</span></h1>
   </div>
-  <div class="badge"><span class="badge-num" id="totalCount">60</span><span>треков<br>без повторов</span></div>
+  <div class="badge"><span class="badge-num" id="totalCount">57</span><span>треков<br>без повторов</span></div>
 </header>
 
 <main>
-  <!-- сцена -->
   <section class="card">
     <div class="stage-top">
-      <span class="pill">Раунд <b id="roundNum">0</b> из <span id="totalNum">60</span></span>
-      <span class="pill">В колоде осталось: <b id="leftNum">60</b></span>
+      <span class="pill">Раунд <b id="roundNum">0</b> из <span id="totalNum">57</span></span>
+      <span class="pill">В колоде осталось: <b id="leftNum">57</b></span>
     </div>
 
     <div class="now">
@@ -243,17 +237,17 @@
     </div>
   </section>
 
-  <!-- боковая панель -->
   <aside>
     <section class="card">
       <h2 class="card-title">Счёт вечера</h2>
       <div class="bar"><div class="bar-fill" id="barFill"></div></div>
-      <p class="bar-note"><b id="playedCount">0</b> сыграно · <span id="leftCount">60</span> впереди</p>
+      <p class="bar-note"><b id="playedCount">0</b> сыграно · <span id="leftCount">57</span> впереди</p>
     </section>
 
     <section class="card">
       <h2 class="card-title">История раундов</h2>
-      <div class="chips" id="chips"><span class="empty">Пока тихо — время первого трека!</span></div>
+      <div class="chips" id="chips"></div>
+      <p class="hint">Нажмите на номер — покажется название песни. Повторный клик прячет.</p>
     </section>
 
     <section class="card">
@@ -286,9 +280,31 @@
 (function(){
 "use strict";
 
-/* ===== НАСТРОЙКА: сколько у вас песен =====
-   Файлы должны лежать в папке songs/ и называться 01.mp3, 02.mp3 ... 60.mp3 */
+/* ===== НАСТРОЙКА ===== */
 const CONFIG = { folder:'songs/', count:57, ext:'mp3' };
+
+/* Названия песен: индекс = номер файла (01.mp3 — первое название и т.д.) */
+const TITLES=[
+"Группа рождество молодость","Наталья королева синие лебеди","Руки вверх крошка моя",
+"Червоний мак","Vivir mi vida","Одинокий голубь",
+"Цей мужчина тільки мій","La morocha","Sola",
+"Ненси чистый лист","Младший лейтенант","Не пʼяна а просто закохана",
+"А горький вкус","Колись в мене була хлопців рота","Серпанкові очі Іво Бобул",
+"Так у світі повелося я люблю її волосся","Clarent","Без ліфчика мала Дзідзьо",
+"Зійшла зоря","Loco loco","Jamaican (Bam Bam)",
+"Королева натхнення","Щедрик щедрівочка","Люблю тебе маниш мене",
+"Україна колядує","Добрий вечір пане господарю","Улетаю",
+"Mentirosa","Sara perche ti amo","Cambio dolor",
+"На белом покрывале января","На нашій вулиці","Довбойоба покохала",
+"Шо ти шо ти","Superestrella","Карусели",
+"La camisa negra","Нас бьют мы летаем","Грушка Фаинка",
+"Як у нас на Україні","Matadora","Лебеді кохання",
+"Гулянка","Я не буду пити","Сама пью сама гуляю",
+"Она любила розы","Шлепали шлепки","Ковыляй по тихонечку",
+"Привет Андрей","Мадонна Могилевська Бородин","Я не хочу бути зайвою",
+"Пивоваров Очі","Mamarika зимова","Піні Бабловська Буси",
+"YakaYa припинда","Гурт vip стара баба","Верка сердючка новогодняя"
+];
 
 const pad = n => String(n).padStart(CONFIG.count > 99 ? 3 : 2, '0');
 const urlFor = n => CONFIG.folder + pad(n) + '.' + CONFIG.ext;
@@ -309,12 +325,12 @@ audio.preload = 'none';
 
 let deck=[], played=[], current=null, state='idle',
     savedVol=.9, fading=null, retries=0,
+    expanded=new Set(),
     statusMsg='Нажмите на шар — зазвучит случайная песня';
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const newDeck = () => shuffle([...Array(CONFIG.count)].map((_,i)=>i+1));
 
-/* --- сохранение прогресса --- */
 const KEY='music-bingo-state-v1';
 function save(){try{localStorage.setItem(KEY,JSON.stringify({count:CONFIG.count,deck,played}));}catch(e){}}
 (function load(){
@@ -330,6 +346,27 @@ function toast(msg){
   clearTimeout(toast._t); toast._t=setTimeout(()=>toastEl.classList.remove('show'),2600);
 }
 
+function renderChips(){
+  if(!played.length){
+    chips.innerHTML='<span class="empty">Пока тихо — время первого трека!</span>';
+    return;
+  }
+  chips.innerHTML=played.map((n,i)=>{
+    const open=expanded.has(i);
+    const title=TITLES[n-1]||'Название не задано';
+    return `<span class="chip${i===played.length-1?' hot':''}${open?' open':''}" data-idx="${i}" title="Раунд ${i+1}">№${pad(n)}${open?`<span class="chip-title">${title}</span>`:''}</span>`;
+  }).join('');
+  chips.scrollTop=chips.scrollHeight;
+}
+
+chips.addEventListener('click',e=>{
+  const chip=e.target.closest('.chip');
+  if(!chip) return;
+  const i=+chip.dataset.idx;
+  expanded.has(i) ? expanded.delete(i) : expanded.add(i);
+  renderChips();
+});
+
 function refresh(){
   roundNum.textContent=played.length;
   leftNum.textContent=deck.length;
@@ -337,10 +374,7 @@ function refresh(){
   playedCount.textContent=played.length;
   barFill.style.width=(played.length/CONFIG.count*100).toFixed(1)+'%';
   trackNum.textContent=current?('№ '+pad(current)):'—';
-  chips.innerHTML = played.length
-    ? played.map((n,i)=>`<span class="chip${i===played.length-1?' hot':''}" title="Раунд ${i+1}">№${pad(n)}</span>`).join('')
-    : '<span class="empty">Пока тихо — время первого трека!</span>';
-  chips.scrollTop=chips.scrollHeight;
+  renderChips();
   eq.classList.toggle('on',state==='playing');
   bigBtn.classList.toggle('is-playing',state==='playing');
   btnIco.textContent = played.length===0 ? '▶' : '⏭';
@@ -378,7 +412,6 @@ audio.addEventListener('error',()=>{
   if(deck.length) setTimeout(playNext, 350);
 });
 
-/* отрывок: плавно затухаем после N секунд */
 audio.addEventListener('timeupdate',()=>{
   const lim=parseInt(clip.value,10);
   if(lim>0 && state==='playing' && audio.currentTime>=lim && !fading){
@@ -399,14 +432,12 @@ stopBtn.addEventListener('click',()=>{
   stopFade(); audio.pause(); state='idle'; statusMsg='Остановлено. Дальше?'; refresh();
 });
 
-/* громкость и длина отрывка — запоминаем */
 const v=localStorage.getItem('mb-vol'); if(v!==null) vol.value=v;
 savedVol=vol.value/100; audio.volume=savedVol;
 vol.addEventListener('input',()=>{savedVol=vol.value/100; audio.volume=savedVol; localStorage.setItem('mb-vol',vol.value);});
 const c=localStorage.getItem('mb-clip'); if(c!==null) clip.value=c;
 clip.addEventListener('change',()=>localStorage.setItem('mb-clip',clip.value));
 
-/* сброс — двойное нажатие для защиты */
 let armTimer=null;
 function disarm(){ resetBtn.classList.remove('armed'); resetBtn.textContent='🔀 Перемешать заново'; clearTimeout(armTimer); }
 resetBtn.addEventListener('click',()=>{
@@ -417,19 +448,17 @@ resetBtn.addEventListener('click',()=>{
     return;
   }
   disarm(); stopFade(); audio.pause(); audio.removeAttribute('src'); audio.load();
-  deck=newDeck(); played=[]; current=null; state='idle';
+  deck=newDeck(); played=[]; current=null; state='idle'; expanded.clear();
   statusMsg='Новый порядок готов — начинаем!';
   save(); refresh(); toast('Перемешано заново 🔀');
 });
 
-/* клавиатура */
 document.addEventListener('keydown',e=>{
   if(e.target.matches('input,select,textarea,button')) return;
   if(e.code==='Space'){ e.preventDefault(); playNext(); }
   else if(['p','P','з','З'].includes(e.key)){ if(!pauseBtn.disabled) pauseBtn.click(); }
 });
 
-/* ---- снег ---- */
 const canvas=$('snow'), ctx=canvas.getContext('2d');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W,H,flakes=[];
@@ -452,7 +481,6 @@ function tick(){
 }
 size(); makeFlakes(); if(!RM) tick(); else canvas.style.display='none';
 
-/* ---- гирлянда ---- */
 const gar=$('garland');
 function buildGarland(){
   gar.innerHTML='';
