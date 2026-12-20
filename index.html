@@ -174,7 +174,7 @@
 
   .toast{position:fixed; left:50%; bottom:26px; transform:translate(-50%,200%); z-index:30;
     background:#132b21; border:1px solid var(--gold); color:var(--gold2);
-    padding:12px 22px; border-radius:12px; font-weight:600;
+    padding:12px 22px; border-radius:12px; font-weight:600; max-width:90%;
     box-shadow:0 12px 30px rgba(0,0,0,.5); transition:transform .35s ease;}
   .toast.show{transform:translate(-50%,0);}
 
@@ -283,7 +283,7 @@
 /* ===== НАСТРОЙКА ===== */
 const CONFIG = { folder:'songs/', count:57, ext:'mp3' };
 
-/* Названия песен: индекс = номер файла (01.mp3 — первое название и т.д.) */
+/* Названия песен: индекс = номер трека */
 const TITLES=[
 "Группа рождество молодость","Наталья королева синие лебеди","Руки вверх крошка моя",
 "Червоний мак","Vivir mi vida","Одинокий голубь",
@@ -307,7 +307,20 @@ const TITLES=[
 ];
 
 const pad = n => String(n).padStart(CONFIG.count > 99 ? 3 : 2, '0');
-const urlFor = n => CONFIG.folder + pad(n) + '.' + CONFIG.ext;
+
+/* Для каждого трека пробуем несколько вариантов имени файла:
+   03.mp3 → 3.mp3 → 03.MP3 → 3.MP3 → 03.Mp3 → 3.Mp3 */
+function candidatesFor(n){
+  const bases=[pad(n), String(n)];
+  const exts=[CONFIG.ext, CONFIG.ext.toUpperCase(), 'Mp3'];
+  const out=[];
+  for(const b of bases) for(const e of exts){
+    const u=CONFIG.folder+b+'.'+e;
+    if(!out.includes(u)) out.push(u);
+  }
+  return out;
+}
+
 const $ = id => document.getElementById(id);
 
 const bigBtn=$('bigBtn'), btnTxt=$('btnTxt'), btnIco=$('btnIco'),
@@ -325,6 +338,7 @@ audio.preload = 'none';
 
 let deck=[], played=[], current=null, state='idle',
     savedVol=.9, fading=null, retries=0,
+    candidates=[], candIdx=0,
     expanded=new Set(),
     statusMsg='Нажмите на шар — зазвучит случайная песня';
 
@@ -343,7 +357,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({count:CONFIG.count,
 
 function toast(msg){
   toastEl.textContent=msg; toastEl.classList.add('show');
-  clearTimeout(toast._t); toast._t=setTimeout(()=>toastEl.classList.remove('show'),2600);
+  clearTimeout(toast._t); toast._t=setTimeout(()=>toastEl.classList.remove('show'),3200);
 }
 
 function renderChips(){
@@ -388,6 +402,13 @@ function refresh(){
 
 function stopFade(){ if(fading){clearInterval(fading); fading=null; audio.volume=savedVol;} }
 
+function tryPlay(){
+  audio.src = candidates[candIdx];
+  audio.volume = savedVol;
+  state='playing';
+  audio.play().catch(()=>{});
+}
+
 function playNext(){
   if(!deck.length){ toast(played.length ? 'Все песни сыграны! 🎉' : 'Плейлист пуст'); return; }
   stopFade(); audio.pause();
@@ -396,20 +417,23 @@ function playNext(){
   current = deck.shift();
   played.push(current);
   save();
-  audio.src = urlFor(current);
-  audio.volume = savedVol;
-  state='playing';
-  audio.play().catch(()=>{});
+  candidates = candidatesFor(current);
+  candIdx = 0;
+  tryPlay();
   refresh();
 }
 
 audio.addEventListener('playing',()=>{retries=0;});
 audio.addEventListener('ended',()=>{ state='idle'; statusMsg='Трек доиграл до конца. Дальше?'; refresh(); });
+
 audio.addEventListener('error',()=>{
   if(current===null) return;
-  toast('Файл '+pad(current)+'.'+CONFIG.ext+' не найден — пропускаем');
+  /* пробуем следующий вариант имени файла */
+  if(candIdx < candidates.length-1){ candIdx++; tryPlay(); return; }
+  /* ни один вариант не подошёл */
+  toast('Трек №'+current+' не найден (пробовали: '+candidates.map(u=>u.split('/').pop()).join(', ')+')');
   played.pop(); save(); current=null; state='idle'; refresh();
-  if(deck.length) setTimeout(playNext, 350);
+  if(deck.length) setTimeout(playNext, 400);
 });
 
 audio.addEventListener('timeupdate',()=>{
