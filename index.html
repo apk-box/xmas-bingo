@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Музыкальное бинго 🎄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&family=Yeseva+One&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --panel:#112a20; --line:rgba(246,201,107,.22);
+    --gold:#f6c96b; --gold2:#ffe3a1;
+    --red:#e4574c; --green:#57c08a; --ice:#8fd8f0;
+    --text:#f4ead8; --muted:#a9bfae;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Golos Text', system-ui, sans-serif;
+    color:var(--text); overflow-x:hidden; min-height:100vh;
+    background:
+      radial-gradient(1100px 520px at 50% -10%, rgba(246,201,107,.15), transparent 60%),
+      radial-gradient(900px 620px at 88% 108%, rgba(228,87,76,.11), transparent 60%),
+      radial-gradient(760px 540px at 6% 92%, rgba(87,192,138,.09), transparent 55%),
+      linear-gradient(180deg, #081711, #061009 55%, #050d08);
+  }
+  ::selection{background:rgba(246,201,107,.35);}
+
+  /* ---- снег ---- */
+  #snow{position:fixed; inset:0; z-index:5; pointer-events:none;}
+
+  /* ---- гирлянда ---- */
+  .garland{display:flex; justify-content:center; gap:26px; padding:14px 10px 4px;
+    border-top:3px solid #24402f; position:relative; z-index:4;}
+  .bulb{width:11px; height:15px; background:var(--c);
+    border-radius:50% 50% 46% 46% / 62% 62% 40% 40%;
+    box-shadow:0 0 12px 2px var(--c); position:relative;
+    animation:tw var(--d,2.4s) ease-in-out var(--dl,0s) infinite;}
+  .bulb:nth-child(even){margin-top:9px;}
+  .bulb::before{content:''; position:absolute; top:-5px; left:50%; transform:translateX(-50%);
+    width:5px; height:5px; background:#2c4a37; border-radius:2px;}
+  .b0{--c:#ffd166}.b1{--c:#ff6b6b}.b2{--c:#5ad48f}.b3{--c:#7cc7ff}.b4{--c:#ffb454}
+  @keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}
+
+  /* ---- шапка ---- */
+  .top{display:flex; justify-content:space-between; align-items:flex-end; gap:20px;
+    max-width:1120px; margin:26px auto 20px; padding:0 22px; position:relative; z-index:2;}
+  .kicker{letter-spacing:.3em; text-transform:uppercase; font-size:12px; color:var(--gold); font-weight:600;}
+  h1{font-family:'Yeseva One', serif; font-weight:400; line-height:1.02;
+    font-size:clamp(34px,5vw,58px); margin-top:6px;
+    text-shadow:0 2px 26px rgba(246,201,107,.18);}
+  h1 .accent{color:var(--gold);}
+  .badge{display:flex; align-items:center; gap:12px; padding:12px 18px; flex-shrink:0;
+    border:1px solid var(--line); border-radius:14px; background:rgba(11,29,21,.7);
+    font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.12em; line-height:1.5;}
+  .badge-num{font-family:'Yeseva One', serif; font-size:34px; color:var(--gold2); letter-spacing:0;}
+
+  /* ---- сетка ---- */
+  main{max-width:1120px; margin:0 auto; padding:0 22px 44px; position:relative; z-index:1;
+    display:grid; grid-template-columns:1.55fr .95fr; gap:22px; align-items:start;}
+  @media(max-width:940px){ main{grid-template-columns:1fr;} .badge{display:none;} }
+
+  .card{background:linear-gradient(180deg,#122b21,#0e231a);
+    border:1px solid var(--line); border-radius:18px; padding:22px;
+    box-shadow:0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+    transition:transform .3s ease, border-color .3s ease;}
+  .card:hover{transform:translateY(-2px); border-color:rgba(246,201,107,.4);}
+  aside .card + .card{margin-top:22px;}
+  .card-title{font-size:12px; font-weight:800; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:16px;}
+  .card-title::before{content:'✦ '; color:var(--red);}
+
+  /* ---- сцена ---- */
+  .stage-top{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+  .pill{background:#0b1d15; border:1px solid var(--line); border-radius:999px;
+    padding:7px 15px; font-size:13px; color:var(--muted);}
+  .pill b{color:var(--gold2); font-size:15px;}
+
+  .now{display:flex; align-items:center; justify-content:center; gap:40px;
+    padding:34px 10px 22px; flex-wrap:wrap;}
+
+  /* ёлочный шар-кнопка */
+  .ornament{position:relative; padding-top:36px;}
+  .ornament::before{content:''; position:absolute; top:0; left:50%; transform:translateX(-50%);
+    width:20px; height:20px; border:4px solid #d8a94e; border-radius:50%;}
+  .ornament::after{content:''; position:absolute; top:18px; left:50%; transform:translateX(-50%);
+    width:36px; height:16px; border-radius:5px 5px 3px 3px;
+    background:linear-gradient(180deg,#ffe3a1,#c8963c); box-shadow:0 3px 6px rgba(0,0,0,.35);}
+  .big-btn{
+    width:210px; height:210px; border-radius:50%; border:none; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+    color:#fff8ec; font-family:'Golos Text', sans-serif;
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255,255,255,.5), transparent 34%),
+      radial-gradient(circle at 50% 55%, #e6564d, #b02e35 68%, #8c1f2c);
+    box-shadow:0 18px 44px rgba(230,70,60,.38), inset 0 -14px 26px rgba(0,0,0,.28);
+    transition:transform .35s cubic-bezier(.2,.9,.3,1.4);
+    transform-origin:50% -50px;
+  }
+  .ornament:hover .big-btn{transform:rotate(-2.5deg) scale(1.03);}
+  .big-btn:active{transform:scale(.96);}
+  .big-btn.is-playing{animation:pulse 1.8s ease-out infinite;}
+  @keyframes pulse{
+    0%,100%{box-shadow:0 18px 44px rgba(230,70,60,.4), 0 0 0 0 rgba(246,201,107,.35), inset 0 -14px 26px rgba(0,0,0,.28);}
+    50%{box-shadow:0 18px 50px rgba(230,70,60,.55), 0 0 0 22px rgba(246,201,107,0), inset 0 -14px 26px rgba(0,0,0,.28);}
+  }
+  .btn-ico{font-size:38px; text-shadow:0 2px 8px rgba(0,0,0,.35);}
+  .btn-txt{font-size:15px; font-weight:800; text-transform:uppercase; letter-spacing:.1em;
+    max-width:150px; text-shadow:0 2px 6px rgba(0,0,0,.4);}
+
+  .readout{min-width:220px; text-align:left;}
+  .readout-label{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted);}
+  .readout-num{font-family:'Yeseva One', serif; font-size:clamp(46px,6vw,72px);
+    color:var(--gold2); line-height:1.1; text-shadow:0 0 34px rgba(246,201,107,.3);}
+  .eq{display:flex; gap:4px; height:26px; align-items:flex-end; margin:10px 0;}
+  .eq i{width:5px; height:18%; border-radius:3px; background:linear-gradient(180deg,var(--gold2),var(--gold));}
+  .eq.on i{animation:eq .75s ease-in-out infinite alternate;}
+  .eq.on i:nth-child(2){animation-delay:.14s}.eq.on i:nth-child(3){animation-delay:.28s}
+  .eq.on i:nth-child(4){animation-delay:.42s}.eq.on i:nth-child(5){animation-delay:.56s}
+  @keyframes eq{from{height:12%}to{height:100%}}
+  .status{font-size:14px; color:var(--muted); max-width:260px;}
+
+  /* ---- управление ---- */
+  .controls{display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    justify-content:center; padding-top:14px; border-top:1px dashed var(--line);}
+  .ctl, select, .danger{
+    font-family:'Golos Text', sans-serif; font-weight:600; font-size:14px;
+    background:#0b1d15; color:var(--text); border:1px solid var(--line);
+    border-radius:10px; padding:9px 14px; cursor:pointer;
+    transition:border-color .25s, transform .2s, background .25s;}
+  .ctl:hover:not(:disabled), select:hover{border-color:var(--gold); transform:translateY(-1px);}
+  .ctl:disabled{opacity:.4; cursor:default;}
+  .vol{display:flex; align-items:center; gap:8px; font-size:14px;}
+  .vol input{accent-color:var(--gold); width:110px; cursor:pointer;}
+  .clip{display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted);}
+
+  /* ---- прогресс ---- */
+  .bar{height:16px; border-radius:999px; background:#0a1a13; overflow:hidden;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.55);}
+  .bar-fill{height:100%; width:0%;
+    background:repeating-linear-gradient(45deg, #e4574c 0 10px, #ffe9d2 10px 20px);
+    background-size:28px 28px; animation:candy 1.2s linear infinite;
+    transition:width .6s ease; border-radius:999px;}
+  @keyframes candy{to{background-position:28px 0;}}
+  .bar-note{margin-top:12px; font-size:14px; color:var(--muted);}
+  .bar-note b{color:var(--gold2); font-size:17px;}
+
+  /* ---- история ---- */
+  .chips{display:flex; flex-wrap:wrap; gap:8px; max-height:150px; overflow-y:auto; padding-right:4px;}
+  .chips::-webkit-scrollbar{width:6px;}
+  .chips::-webkit-scrollbar-thumb{background:rgba(246,201,107,.3); border-radius:3px;}
+  .chip{background:#0b1d15; border:1px solid var(--line); border-radius:10px;
+    padding:6px 11px; font-weight:800; color:var(--gold2); animation:pop .35s ease;}
+  .chip.hot{border-color:var(--red); color:#ffd9d4; background:rgba(228,87,76,.14);}
+  .chips .empty{color:var(--muted); font-size:14px;}
+  @keyframes pop{from{transform:scale(.4); opacity:0;}}
+
+  .danger{width:100%; border-color:rgba(228,87,76,.5);}
+  .danger:hover{border-color:var(--red); transform:translateY(-1px);}
+  .danger.armed{background:var(--red); color:#fff; border-color:var(--red); animation:pulse 1s infinite;}
+  .hint{margin-top:12px; font-size:13px; color:var(--muted); line-height:1.5;}
+
+  /* ---- правила ---- */
+  .rules ol{list-style:none; counter-reset:step;}
+  .rules li{counter-increment:step; position:relative; padding-left:36px; margin-bottom:12px;
+    font-size:14px; line-height:1.55; color:var(--muted);}
+  .rules li::before{content:counter(step); position:absolute; left:0; top:1px;
+    width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:rgba(246,201,107,.12); border:1px solid var(--line);
+    color:var(--gold2); font-size:12px; font-weight:800;}
+  .rules li b{color:var(--text);}
+
+  footer{max-width:1120px; margin:0 auto; padding:0 22px 50px; text-align:center;
+    position:relative; z-index:1; color:var(--muted); font-size:14px;}
+  footer .keys{margin-bottom:10px;}
+  footer b{color:var(--gold2);}
+  footer .merry{font-family:'Yeseva One', serif; font-size:20px; color:var(--gold); margin-top:8px;}
+
+  .toast{position:fixed; left:50%; bottom:26px; transform:translate(-50%,200%); z-index:30;
+    background:#132b21; border:1px solid var(--gold); color:var(--gold2);
+    padding:12px 22px; border-radius:12px; font-weight:600;
+    box-shadow:0 12px 30px rgba(0,0,0,.5); transition:transform .35s ease;}
+  .toast.show{transform:translate(-50%,0);}
+
+  @media(max-width:560px){
+    .big-btn{width:170px; height:170px;}
+    .now{gap:24px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important; transition:none!important;}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+<div class="garland" id="garland"></div>
+
+<header class="top">
+  <div>
+    <span class="kicker">Рождественская вечеринка</span>
+    <h1>Музыкальное <span class="accent">бинго</span></h1>
+  </div>
+  <div class="badge"><span class="badge-num" id="totalCount">60</span><span>треков<br>без повторов</span></div>
+</header>
+
+<main>
+  <!-- сцена -->
+  <section class="card">
+    <div class="stage-top">
+      <span class="pill">Раунд <b id="roundNum">0</b> из <span id="totalNum">60</span></span>
+      <span class="pill">В колоде осталось: <b id="leftNum">60</b></span>
+    </div>
+
+    <div class="now">
+      <div class="ornament">
+        <button id="bigBtn" class="big-btn" type="button">
+          <span class="btn-ico" id="btnIco">▶</span>
+          <span class="btn-txt" id="btnTxt">Начать игру</span>
+        </button>
+      </div>
+      <div class="readout">
+        <div class="readout-label">Сейчас играет</div>
+        <div class="readout-num" id="trackNum">—</div>
+        <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="status" id="statusText">Нажмите на шар — зазвучит случайная песня</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="pauseBtn" class="ctl" disabled>⏸ Пауза</button>
+      <button id="stopBtn" class="ctl" disabled>⏹ Стоп</button>
+      <label class="vol">🔊 <input type="range" id="vol" min="0" max="100" value="90"></label>
+      <label class="clip">Отрывок:
+        <select id="clip">
+          <option value="0">весь трек</option>
+          <option value="20">20 сек</option>
+          <option value="30" selected>30 сек</option>
+          <option value="45">45 сек</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <!-- боковая панель -->
+  <aside>
+    <section class="card">
+      <h2 class="card-title">Счёт вечера</h2>
+      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+      <p class="bar-note"><b id="playedCount">0</b> сыграно · <span id="leftCount">60</span> впереди</p>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">История раундов</h2>
+      <div class="chips" id="chips"><span class="empty">Пока тихо — время первого трека!</span></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Пульт ведущего</h2>
+      <button id="resetBtn" class="danger">🔀 Перемешать заново</button>
+      <p class="hint">Порядок треков сохраняется даже после перезагрузки страницы — повторов не будет.</p>
+    </section>
+
+    <section class="card rules">
+      <h2 class="card-title">Как играть</h2>
+      <ol>
+        <li>Гости получают карточки с названиями песен.</li>
+        <li>Жмёте на шар — звучит <b>случайный трек</b>. Номера на экране ничего не подсказывают 😉</li>
+        <li>Узнал песню и она есть в карточке — закрашивай клетку.</li>
+        <li>Никто не узнал? Жмите <b>«Следующий трек»</b>.</li>
+        <li>Первая заполненная карточка кричит <b>«Бинго!»</b> 🎉</li>
+      </ol>
+    </section>
+  </aside>
+</main>
+
+<footer>
+  <p class="keys">⌨️ <b>Пробел</b> — следующий трек · <b>P</b> — пауза</p>
+  <p class="merry">С Рождеством! 🎄 Пусть победит самый музыкальный гость ✨</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===== НАСТРОЙКА: сколько у вас песен =====
+   Файлы должны лежать в папке songs/ и называться 01.mp3, 02.mp3 ... 60.mp3 */
+const CONFIG = { folder:'songs/', count:60, ext:'mp3' };
+
+const pad = n => String(n).padStart(CONFIG.count > 99 ? 3 : 2, '0');
+const urlFor = n => CONFIG.folder + pad(n) + '.' + CONFIG.ext;
+const $ = id => document.getElementById(id);
+
+const bigBtn=$('bigBtn'), btnTxt=$('btnTxt'), btnIco=$('btnIco'),
+      trackNum=$('trackNum'), statusText=$('statusText'), eq=$('eq'),
+      pauseBtn=$('pauseBtn'), stopBtn=$('stopBtn'), vol=$('vol'), clip=$('clip'),
+      roundNum=$('roundNum'), leftNum=$('leftNum'),
+      barFill=$('barFill'), playedCount=$('playedCount'), leftCount=$('leftCount'),
+      chips=$('chips'), resetBtn=$('resetBtn'), toastEl=$('toast');
+
+$('totalCount').textContent = CONFIG.count;
+$('totalNum').textContent = CONFIG.count;
+
+const audio = new Audio();
+audio.preload = 'none';
+
+let deck=[], played=[], current=null, state='idle',
+    savedVol=.9, fading=null, retries=0,
+    statusMsg='Нажмите на шар — зазвучит случайная песня';
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const newDeck = () => shuffle([...Array(CONFIG.count)].map((_,i)=>i+1));
+
+/* --- сохранение прогресса --- */
+const KEY='music-bingo-state-v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({count:CONFIG.count,deck,played}));}catch(e){}}
+(function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem(KEY));
+    if(s && s.count===CONFIG.count && Array.isArray(s.deck)){deck=s.deck; played=s.played||[];}
+  }catch(e){}
+  if(!deck.length && !played.length) deck=newDeck();
+})();
+
+function toast(msg){
+  toastEl.textContent=msg; toastEl.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>toastEl.classList.remove('show'),2600);
+}
+
+function refresh(){
+  roundNum.textContent=played.length;
+  leftNum.textContent=deck.length;
+  leftCount.textContent=deck.length;
+  playedCount.textContent=played.length;
+  barFill.style.width=(played.length/CONFIG.count*100).toFixed(1)+'%';
+  trackNum.textContent=current?('№ '+pad(current)):'—';
+  chips.innerHTML = played.length
+    ? played.map((n,i)=>`<span class="chip${i===played.length-1?' hot':''}" title="Раунд ${i+1}">№${pad(n)}</span>`).join('')
+    : '<span class="empty">Пока тихо — время первого трека!</span>';
+  chips.scrollTop=chips.scrollHeight;
+  eq.classList.toggle('on',state==='playing');
+  bigBtn.classList.toggle('is-playing',state==='playing');
+  btnIco.textContent = played.length===0 ? '▶' : '⏭';
+  btnTxt.textContent = played.length===0 ? 'Начать игру' : (deck.length ? 'Следующий трек' : 'Всё сыграно!');
+  statusText.textContent =
+    state==='playing' ? 'Звучит трек № '+pad(current) :
+    state==='paused'  ? 'Пауза · трек № '+pad(current) : statusMsg;
+  pauseBtn.disabled = stopBtn.disabled = !(state==='playing'||state==='paused');
+  pauseBtn.textContent = state==='paused' ? '▶ Продолжить' : '⏸ Пауза';
+}
+
+function stopFade(){ if(fading){clearInterval(fading); fading=null; audio.volume=savedVol;} }
+
+function playNext(){
+  if(!deck.length){ toast(played.length ? 'Все песни сыграны! 🎉' : 'Плейлист пуст'); return; }
+  stopFade(); audio.pause();
+  retries++;
+  if(retries > CONFIG.count+1){ toast('Файлы не находятся — проверьте папку songs/'); return; }
+  current = deck.shift();
+  played.push(current);
+  save();
+  audio.src = urlFor(current);
+  audio.volume = savedVol;
+  state='playing';
+  audio.play().catch(()=>{});
+  refresh();
+}
+
+audio.addEventListener('playing',()=>{retries=0;});
+audio.addEventListener('ended',()=>{ state='idle'; statusMsg='Трек доиграл до конца. Дальше?'; refresh(); });
+audio.addEventListener('error',()=>{
+  if(current===null) return;
+  toast('Файл '+pad(current)+'.'+CONFIG.ext+' не найден — пропускаем');
+  played.pop(); save(); current=null; state='idle'; refresh();
+  if(deck.length) setTimeout(playNext, 350);
+});
+
+/* отрывок: плавно затухаем после N секунд */
+audio.addEventListener('timeupdate',()=>{
+  const lim=parseInt(clip.value,10);
+  if(lim>0 && state==='playing' && audio.currentTime>=lim && !fading){
+    fading=setInterval(()=>{
+      if(audio.volume>0.07){ audio.volume=Math.max(0,audio.volume-0.07); }
+      else{ stopFade(); audio.pause(); state='idle'; statusMsg='Отрывок закончился — дальше?'; refresh(); }
+    },80);
+  }
+});
+
+bigBtn.addEventListener('click',playNext);
+pauseBtn.addEventListener('click',()=>{
+  if(state==='playing'){audio.pause(); state='paused';}
+  else if(state==='paused'){audio.play().catch(()=>{}); state='playing';}
+  refresh();
+});
+stopBtn.addEventListener('click',()=>{
+  stopFade(); audio.pause(); state='idle'; statusMsg='Остановлено. Дальше?'; refresh();
+});
+
+/* громкость и длина отрывка — запоминаем */
+const v=localStorage.getItem('mb-vol'); if(v!==null) vol.value=v;
+savedVol=vol.value/100; audio.volume=savedVol;
+vol.addEventListener('input',()=>{savedVol=vol.value/100; audio.volume=savedVol; localStorage.setItem('mb-vol',vol.value);});
+const c=localStorage.getItem('mb-clip'); if(c!==null) clip.value=c;
+clip.addEventListener('change',()=>localStorage.setItem('mb-clip',clip.value));
+
+/* сброс — двойное нажатие для защиты */
+let armTimer=null;
+function disarm(){ resetBtn.classList.remove('armed'); resetBtn.textContent='🔀 Перемешать заново'; clearTimeout(armTimer); }
+resetBtn.addEventListener('click',()=>{
+  if(!resetBtn.classList.contains('armed')){
+    resetBtn.classList.add('armed');
+    resetBtn.textContent='Точно сбросить? Нажмите ещё раз';
+    armTimer=setTimeout(disarm,3000);
+    return;
+  }
+  disarm(); stopFade(); audio.pause(); audio.removeAttribute('src'); audio.load();
+  deck=newDeck(); played=[]; current=null; state='idle';
+  statusMsg='Новый порядок готов — начинаем!';
+  save(); refresh(); toast('Перемешано заново 🔀');
+});
+
+/* клавиатура */
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,select,textarea,button')) return;
+  if(e.code==='Space'){ e.preventDefault(); playNext(); }
+  else if(['p','P','з','З'].includes(e.key)){ if(!pauseBtn.disabled) pauseBtn.click(); }
+});
+
+/* ---- снег ---- */
+const canvas=$('snow'), ctx=canvas.getContext('2d');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,flakes=[];
+function size(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight; }
+function makeFlakes(){
+  const n=Math.min(160,Math.round(W/9));
+  flakes=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.2,s:.35+Math.random()*.9,ph:Math.random()*6.28,amp:.4+Math.random()*1.1}));
+}
+function tick(){
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='rgba(255,255,255,.85)';
+  for(const f of flakes){
+    f.y+=f.s; f.ph+=.012; f.x+=Math.sin(f.ph)*f.amp*.4;
+    if(f.y>H+4){f.y=-4; f.x=Math.random()*W;}
+    if(f.x>W+4)f.x=-4; if(f.x<-4)f.x=W+4;
+    ctx.globalAlpha=.35+f.r*.22;
+    ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  if(!RM) requestAnimationFrame(tick);
+}
+size(); makeFlakes(); if(!RM) tick(); else canvas.style.display='none';
+
+/* ---- гирлянда ---- */
+const gar=$('garland');
+function buildGarland(){
+  gar.innerHTML='';
+  const n=Math.max(14,Math.floor(innerWidth/38));
+  for(let i=0;i<n;i++){
+    const b=document.createElement('span');
+    b.className='bulb b'+(i%5);
+    b.style.setProperty('--d',(1.8+Math.random()*1.8).toFixed(2)+'s');
+    b.style.setProperty('--dl',(Math.random()*2).toFixed(2)+'s');
+    gar.appendChild(b);
+  }
+}
+buildGarland();
+addEventListener('resize',()=>{size(); makeFlakes(); buildGarland();});
+
+refresh();
+})();
+</script>
+</body>
+</html>
